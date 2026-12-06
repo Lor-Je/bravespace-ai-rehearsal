@@ -42,6 +42,10 @@ def rerun_triage_analysis(
 
     triage.severity_level = triage_result["severity_level"]
     triage.threat_score = triage_result["threat_score"]
+    triage.credibility_score = triage_result.get("credibility_score", 85)
+    triage.authenticity_assessment = triage_result.get("authenticity_assessment", "High Reliability")
+    triage.image_authenticity = triage_result.get("image_authenticity", "AUTHENTIC_CAPTURE")
+    triage.web_forensics_notes = triage_result.get("web_forensics_notes")
     triage.sentiment_score = triage_result["sentiment_score"]
     triage.text_analysis = triage_result["text_analysis"]
     triage.image_analysis = triage_result["image_analysis"]
@@ -62,13 +66,16 @@ def rerun_triage_analysis(
         user_id=current_user.user_id,
         user_email=current_user.email,
         ip_address=client_ip,
-        details=f"Re-analyzed Report #{report_id}. New threat score: {triage.threat_score}/100"
+        details=f"Re-analyzed Report #{report_id}. New threat score: {triage.threat_score}/100, credibility: {triage.credibility_score}/100"
     )
 
     return {
         "message": "AI triage analysis refreshed successfully.",
         "severity_level": triage.severity_level,
         "threat_score": triage.threat_score,
+        "credibility_score": triage.credibility_score,
+        "authenticity_assessment": triage.authenticity_assessment,
+        "image_authenticity": triage.image_authenticity,
         "categorization": triage.categorization,
         "confidence_score": triage.confidence_score,
         "reasoning": triage.reasoning

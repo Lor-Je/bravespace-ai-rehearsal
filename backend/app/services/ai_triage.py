@@ -9,13 +9,15 @@ from app.core.config import settings
 CRITICAL_KEYWORDS = [
     "kill", "die", "suicide", "stab", "gun", "knife", "punch", "bleed", "hospital",
     "extort", "blackmail", "nude", "leaked", "sex", "rape", "weapon", "jump", "hang",
-    "papatayin", "saksakin", "baril", "suntukin", "bugbog", "dugo", "pulis", "threaten life"
+    "papatayin", "saksakin", "baril", "suntukin", "bugbog", "dugo", "pulis", "threaten life",
+    "patyon", "dunggab", "kulata", "kutsilyo"
 ]
 
 HIGH_KEYWORDS = [
     "beat", "fight", "hit", "gang", "group chat", "doxx", "stalk", "steal",
     "push", "kick", "choke", "destroy", "burn", "sabotage", "banta", "away",
-    "sinuntok", "tinulak", "ninakaw", "pinagkaisahan", "binugbog", "siniraan"
+    "sinuntok", "tinulak", "ninakaw", "pinagkaisahan", "binugbog", "siniraan",
+    "sumbag", "hulga", "gidaogdaog", "hadlok"
 ]
 
 MODERATE_KEYWORDS = [
@@ -106,72 +108,17 @@ Respond strictly with valid JSON only (no markdown formatting, no backticks, no 
   "image_analysis": "Visual and OCR findings..."
 }}
 """
-    contents: List[Any] = [prompt]
-    opened_images: List[Image.Image] = []
-    if image_paths:
-        for p in image_paths:
-            if p and os.path.exists(p):
-                try:
-                    pil_img = Image.open(p)
-                    pil_img.thumbnail((1024, 1024))
-                    opened_images.append(pil_img)
-                    contents.append(pil_img)
-                except Exception as img_err:
-                    print(f"[Gemini Image Load Warning]: {img_err}")
+    from app.services.gemini_client import generate_gemini_content
 
-    raw_text = None
-    candidate_models = [
-        settings.GEMINI_MODEL or "gemini-flash-lite-latest",
-        "gemini-flash-lite-latest",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-flash-latest"
-    ]
-    seen = set()
-    unique_candidates = [m for m in candidate_models if not (m in seen or seen.add(m))]
-
-    try:
-        # 1. Primary: Use official google.genai Client
-        try:
-            from google import genai
-            client = genai.Client(api_key=key)
-            for model_name in unique_candidates:
-                try:
-                    response = client.models.generate_content(
-                        model=model_name,
-                        contents=contents
-                    )
-                    if response and response.text:
-                        raw_text = response.text.strip()
-                        break
-                except Exception as model_err:
-                    print(f"[Gemini Model '{model_name}' Notice]: {model_err}")
-                    continue
-        except Exception as e:
-            print(f"[google.genai SDK Notice]: {e}")
-
-        # 2. Secondary fallback: google.generativeai
-        if not raw_text:
-            try:
-                import google.generativeai as legacy_genai
-                legacy_genai.configure(api_key=key)
-                for model_name in unique_candidates:
-                    try:
-                        model = legacy_genai.GenerativeModel(model_name)
-                        response = model.generate_content(contents)
-                        if response and response.text:
-                            raw_text = response.text.strip()
-                            break
-                    except Exception:
-                        continue
-            except Exception as legacy_err:
-                print(f"[legacy genai Notice]: {legacy_err}")
-    finally:
-        for im in opened_images:
-            try:
-                im.close()
-            except Exception:
-                pass
+    raw_text = generate_gemini_content(
+        prompt=prompt,
+        image_paths=image_paths,
+        api_key=key,
+        json_mode=True,
+        temperature=0.2,
+        max_output_tokens=1024,
+        timeout_sec=16,
+    )
 
     if not raw_text:
         print("[Gemini Multimodal AI Notice]: All model candidates failed or quota exceeded. Using local heuristic fallback.")

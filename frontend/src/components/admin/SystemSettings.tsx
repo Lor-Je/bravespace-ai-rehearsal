@@ -430,13 +430,15 @@ export const SystemSettings: React.FC = () => {
                 AI Model
               </label>
               <select
-                value={settings.gemini_model || 'gemini-1.5-flash'}
+                value={settings.gemini_model || 'gemini-flash-lite-latest'}
                 onChange={(e) => setSettings({ ...settings, gemini_model: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl neu-inset bg-white/60 dark:bg-slate-900/60 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400/50"
               >
-                <option value="gemini-1.5-flash">gemini-1.5-flash</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (Recommended • Fastest)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+                <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                <option value="gemini-flash-latest">gemini-flash-latest</option>
               </select>
             </div>
           </div>
