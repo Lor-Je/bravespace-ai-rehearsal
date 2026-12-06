@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Node dependencies and build outputs
+node_modules/
+frontend/node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.pytest_cache/
+
+# Local databases and runtime data
+*.db
+*.sqlite3
+
+# Environment files and secrets
+.env
+*.env
+.env.*
+!.env.example
+
+# Uploads directory (keep seed fixtures and .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/evidence_seed_*.webp
+!backend/uploads/evidence_hallway_chat.webp
+
+# Editor files
+.vscode/*
+.idea/
+.DS_Store
