@@ -1,0 +1,30 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131B36"/>
+      <stop offset="100%" stop-color="#090E1E"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="14" y1="14" x2="106" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="indigo" x1="18" y1="26" x2="104" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="fill" x1="60" y1="22" x2="60" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <path d="M 22 80 A 44 44 0 1 1 88 94" stroke="url(#indigo)" stroke-width="3.2" stroke-linecap="round" opacity="0.48"/>
+  <path d="M 60 22 C 69 29, 79 32, 88 33.5 L 88 57 C 88 73, 76 84, 60 90 C 44 84, 32 73, 32 57 L 32 33.5 C 41 32, 51 29, 60 22 Z" fill="url(#fill)" stroke="url(#cyan)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="54.5" cy="45" r="5" fill="url(#cyan)"/>
+  <path d="M 46 72 C 42 62, 46 53, 55 54 C 61 54.5, 65 58, 69 61" stroke="url(#cyan)" stroke-width="4.4" stroke-linecap="round"/>
+  <circle cx="65.5" cy="54" r="4.2" fill="url(#indigo)"/>
+  <path d="M 55 74 C 57 65, 64 62, 70 67 C 72.5 69, 73 72, 72 75" stroke="url(#indigo)" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M 76.5 47.5 C 76.5 45.2, 73.2 44.8, 73.2 47.1 C 73.2 49, 76.5 51.4, 76.5 51.4 C 76.5 51.4, 79.8 49, 79.8 47.1 C 79.8 44.8, 76.5 45.2, 76.5 47.5 Z" fill="#2DD4BF"/>
+  <path d="M 22 86 C 32 77, 45 81, 58 86 C 72 91, 86 87, 98 74 C 101 71, 104 74, 100 79 C 89 93, 72 101, 52 97 C 39 94.5, 29 91, 22 86 Z" fill="url(#cyan)"/>
+</svg>

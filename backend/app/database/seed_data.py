@@ -16,9 +16,9 @@ from app.services.pdf_generator import generate_deped_ra10627_pdf
 def create_sample_evidence_images():
     upload_dir = settings.UPLOAD_FOLDER
     upload_dir.mkdir(exist_ok=True)
-    
-    img1_path = upload_dir / "evidence_seed_1.webp"
-    if not img1_path.exists():
+
+    hallway_targets = [upload_dir / "evidence_seed_1.webp", upload_dir / "evidence_hallway_chat.webp"]
+    if any(not p.exists() for p in hallway_targets):
         img1 = Image.new("RGB", (700, 450), color=(28, 37, 65))
         draw1 = ImageDraw.Draw(img1)
         draw1.rectangle([(20, 20), (680, 430)], outline=(72, 202, 228), width=3)
@@ -26,10 +26,13 @@ def create_sample_evidence_images():
         draw1.text((40, 80), "Student A: 'Stay away from the 3rd floor hallway if you know what is good for you.'", fill=(255, 255, 255))
         draw1.text((40, 120), "Student B: 'Nobody wants you in our science project group.'", fill=(255, 255, 255))
         draw1.text((40, 180), "--- METADATA STRIPPED: GPS REMOVED | CAMERA ID PURGED ---", fill=(72, 202, 228))
-        img1.save(str(img1_path), "WEBP")
+        for target in hallway_targets:
+            if not target.exists():
+                img1.save(str(target), "WEBP")
+        img1.close()
 
-    img2_path = upload_dir / "evidence_seed_2.webp"
-    if not img2_path.exists():
+    cyber_targets = [upload_dir / "evidence_seed_2.webp", upload_dir / "evidence_cyber_screenshot.webp"]
+    if any(not p.exists() for p in cyber_targets):
         img2 = Image.new("RGB", (700, 450), color=(11, 19, 43))
         draw2 = ImageDraw.Draw(img2)
         draw2.rectangle([(20, 20), (680, 430)], outline=(239, 71, 111), width=3)
@@ -37,47 +40,44 @@ def create_sample_evidence_images():
         draw2.text((40, 80), "Anonymous User: 'Check out this altered photo from Grade 10 section A.'", fill=(255, 255, 255))
         draw2.text((40, 120), "Status: Under Active Investigation & Takedown Protocol", fill=(255, 209, 102))
         draw2.text((40, 180), "--- METADATA STRIPPED: 0 EXIF HEADERS RETAINED ---", fill=(72, 202, 228))
-        img2.save(str(img2_path), "WEBP")
+        for target in cyber_targets:
+            if not target.exists():
+                img2.save(str(target), "WEBP")
+        img2.close()
 
 def ensure_schema_migrations():
-    """Ensure SQLite columns exist for new consultation feature additions."""
-    from sqlalchemy import text
+    """Ensure SQLite/PostgreSQL columns exist for consultation and dispatch feature additions."""
+    from sqlalchemy import inspect as sa_inspect, text
     try:
-        with engine.connect() as conn:
-            # Check incident_reports columns
-            cursor = conn.execute(text("PRAGMA table_info(incident_reports)"))
-            existing_cols = [row[1] for row in cursor.fetchall()]
-            if "is_identity_revealed" not in existing_cols:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN is_identity_revealed BOOLEAN DEFAULT 0"))
-            if "revealed_name" not in existing_cols:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN revealed_name VARCHAR(200)"))
-            if "revealed_grade_section" not in existing_cols:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN revealed_grade_section VARCHAR(100)"))
-            if "revealed_contact" not in existing_cols:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN revealed_contact VARCHAR(100)"))
-            if "preferred_contact_method" not in existing_cols:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN preferred_contact_method VARCHAR(100)"))
-            if "revealed_notes" not in existing_cols:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN revealed_notes TEXT"))
-            if "revealed_at" not in existing_cols:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN revealed_at DATETIME"))
-                
-            # Check cases columns
-            cursor = conn.execute(text("PRAGMA table_info(cases)"))
-            case_cols = [row[1] for row in cursor.fetchall()]
-            if "staff_committed_at" not in case_cols:
-                conn.execute(text("ALTER TABLE cases ADD COLUMN staff_committed_at DATETIME"))
-            if "staff_commitment_notes" not in case_cols:
-                conn.execute(text("ALTER TABLE cases ADD COLUMN staff_commitment_notes TEXT"))
-            if "primary_lead_desk" not in case_cols:
-                conn.execute(text("ALTER TABLE cases ADD COLUMN primary_lead_desk VARCHAR(50) DEFAULT 'GUIDANCE_COUNSELOR'"))
-            if "csu_dispatched" not in case_cols:
-                conn.execute(text("ALTER TABLE cases ADD COLUMN csu_dispatched BOOLEAN DEFAULT 0"))
-            if "csu_dispatch_notes" not in case_cols:
-                conn.execute(text("ALTER TABLE cases ADD COLUMN csu_dispatch_notes TEXT"))
-            if "csu_dispatched_at" not in case_cols:
-                conn.execute(text("ALTER TABLE cases ADD COLUMN csu_dispatched_at DATETIME"))
-            conn.commit()
+        inspector = sa_inspect(engine)
+        table_names = set(inspector.get_table_names())
+        migrations = {
+            "incident_reports": [
+                ("is_identity_revealed", "BOOLEAN DEFAULT FALSE"),
+                ("revealed_name", "VARCHAR(200)"),
+                ("revealed_grade_section", "VARCHAR(100)"),
+                ("revealed_contact", "VARCHAR(100)"),
+                ("preferred_contact_method", "VARCHAR(100)"),
+                ("revealed_notes", "TEXT"),
+                ("revealed_at", "TIMESTAMP"),
+            ],
+            "cases": [
+                ("staff_committed_at", "TIMESTAMP"),
+                ("staff_commitment_notes", "TEXT"),
+                ("primary_lead_desk", "VARCHAR(50) DEFAULT 'GUIDANCE_COUNSELOR'"),
+                ("csu_dispatched", "BOOLEAN DEFAULT FALSE"),
+                ("csu_dispatch_notes", "TEXT"),
+                ("csu_dispatched_at", "TIMESTAMP"),
+            ],
+        }
+        for table, cols in migrations.items():
+            if table not in table_names:
+                continue
+            existing_cols = {c["name"] for c in inspector.get_columns(table)}
+            for col_name, col_type in cols:
+                if col_name not in existing_cols:
+                    with engine.begin() as conn:
+                        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_type}"))
     except Exception as e:
         print(f"Schema migration notice: {e}")
 
@@ -229,7 +229,7 @@ def seed_database(force_reseed=False):
     ev1 = Evidence(
         report_id=rep1.report_id,
         file_name="evidence_hallway_chat.webp",
-        file_path=str(settings.UPLOAD_FOLDER / "evidence_seed_1.webp"),
+        file_path=str(settings.UPLOAD_FOLDER / "evidence_hallway_chat.webp"),
         file_type="image/webp",
         file_size_kb=245,
         exif_stripped=True,
@@ -337,7 +337,7 @@ def seed_database(force_reseed=False):
     ev2 = Evidence(
         report_id=rep2.report_id,
         file_name="evidence_cyber_screenshot.webp",
-        file_path=str(settings.UPLOAD_FOLDER / "evidence_seed_2.webp"),
+        file_path=str(settings.UPLOAD_FOLDER / "evidence_cyber_screenshot.webp"),
         file_type="image/webp",
         file_size_kb=310,
         exif_stripped=True,

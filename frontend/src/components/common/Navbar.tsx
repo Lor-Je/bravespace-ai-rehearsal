@@ -296,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`flex flex-col items-center justify-center gap-0.5 min-w-[60px] py-1 rounded-xl transition-all ${activeView === 'staff' ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 font-bold' : 'text-slate-500 dark:text-slate-400'}`}
               >
                 <Users className="w-4 h-4" />
-                <span>Staff</span>
+                <span>Roster</span>
               </button>
               <button
                 onClick={() => onNavigate('audit')}

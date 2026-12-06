@@ -94,7 +94,7 @@ def generate_deped_ra10627_pdf(report_data: dict, case_data: dict = None, mediat
     token = report_data.get('anonymous_token', 'BSA-TOKEN')
     created_at = report_data.get('created_at', datetime.now(timezone.utc).strftime("%B %d, %Y"))
     status = report_data.get('status', 'ACTIVE')
-    school_name = report_data.get('school_name', 'St. Jude Integrated Academy')
+    school_name = report_data.get('school_name', 'University of Cebu - Main Campus')
     severity = report_data.get('severity_level', 'Moderate')
     category = report_data.get('categorization', 'Verbal Bullying (RA 10627 Sec. 2b)')
 

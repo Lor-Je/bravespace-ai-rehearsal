@@ -11,52 +11,44 @@ from app.routers import auth, reports, cases, triage, restorative, compliance, a
 # Initialize DB tables and seed data
 Base.metadata.create_all(bind=engine)
 
-# Ensure schema migrations for existing SQLite databases
+# Ensure schema migrations for existing SQLite or PostgreSQL databases
 def run_schema_migrations():
     try:
-        from sqlalchemy import text
-        with engine.begin() as conn:
-            try:
-                conn.execute(text("ALTER TABLE ai_triage ADD COLUMN credibility_score INTEGER DEFAULT 85"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE ai_triage ADD COLUMN authenticity_assessment VARCHAR(100) DEFAULT 'High Reliability'"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE ai_triage ADD COLUMN image_authenticity VARCHAR(50) DEFAULT 'AUTHENTIC_CAPTURE'"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE ai_triage ADD COLUMN web_forensics_notes TEXT"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE users ADD COLUMN student_id_number VARCHAR(50)"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE users ADD COLUMN grade_section VARCHAR(120)"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE users ADD COLUMN campus_code VARCHAR(50)"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE users ADD COLUMN age INTEGER"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE users ADD COLUMN must_set_password BOOLEAN DEFAULT 0"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE incident_reports ADD COLUMN student_user_id INTEGER"))
-            except Exception:
-                pass
-            try:
+        from sqlalchemy import inspect as sa_inspect, text
+        inspector = sa_inspect(engine)
+        table_names = set(inspector.get_table_names())
+        column_migrations = {
+            "ai_triage": [
+                ("credibility_score", "INTEGER DEFAULT 85"),
+                ("authenticity_assessment", "VARCHAR(100) DEFAULT 'High Reliability'"),
+                ("image_authenticity", "VARCHAR(50) DEFAULT 'AUTHENTIC_CAPTURE'"),
+                ("web_forensics_notes", "TEXT"),
+            ],
+            "users": [
+                ("student_id_number", "VARCHAR(50)"),
+                ("grade_section", "VARCHAR(120)"),
+                ("campus_code", "VARCHAR(50)"),
+                ("age", "INTEGER"),
+                ("must_set_password", "BOOLEAN DEFAULT FALSE"),
+            ],
+            "incident_reports": [
+                ("student_user_id", "INTEGER"),
+            ],
+        }
+        for table, cols in column_migrations.items():
+            if table not in table_names:
+                continue
+            existing_cols = {c["name"] for c in inspector.get_columns(table)}
+            for col_name, col_type in cols:
+                if col_name not in existing_cols:
+                    try:
+                        with engine.begin() as conn:
+                            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_type}"))
+                    except Exception:
+                        pass
+
+        try:
+            with engine.begin() as conn:
                 # Retroactively auto-quarantine any existing low-credibility troll reports
                 conn.execute(text("""
                     UPDATE cases 
@@ -70,9 +62,11 @@ def run_schema_migrations():
                         WHERE t.credibility_score < 30 AND c.case_status IN ('ACTIVE', 'PENDING')
                     )
                 """))
-            except Exception:
-                pass
-            try:
+        except Exception:
+            pass
+
+        try:
+            with engine.begin() as conn:
                 # Clean up any orphaned child records left behind by bulk deletes
                 conn.execute(text("DELETE FROM ai_triage WHERE report_id NOT IN (SELECT report_id FROM incident_reports)"))
                 conn.execute(text("DELETE FROM evidences WHERE report_id NOT IN (SELECT report_id FROM incident_reports)"))
@@ -80,8 +74,8 @@ def run_schema_migrations():
                 conn.execute(text("DELETE FROM cases WHERE report_id NOT IN (SELECT report_id FROM incident_reports)"))
                 conn.execute(text("DELETE FROM mediation_sessions WHERE case_id NOT IN (SELECT case_id FROM cases)"))
                 conn.execute(text("DELETE FROM behavioral_agreements WHERE case_id NOT IN (SELECT case_id FROM cases)"))
-            except Exception:
-                pass
+        except Exception:
+            pass
     except Exception as mig_err:
         print(f"Schema migration notice: {mig_err}")
 

@@ -187,7 +187,7 @@ def generate_compliance_pdf(
     or OSA College Grievance Summary PDF for selected case or general school audit.
     """
     school = db.query(School).filter(School.school_id == comp_req.school_id).first()
-    school_name = school.name if school else "St. Jude Integrated Academy"
+    school_name = school.name if school else "University of Cebu - Main Campus"
 
     case = None
     if comp_req.case_id:

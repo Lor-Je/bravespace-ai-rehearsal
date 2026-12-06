@@ -3,10 +3,9 @@ logs
 *.log
 npm-debug.log*
 
-# Node dependencies and build outputs
+# Node dependencies (keep pre-built frontend/dist/ so teammates can run without Node.js!)
 node_modules/
 frontend/node_modules/
-dist/
 dist-ssr/
 *.local
 
@@ -33,6 +32,7 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 !backend/uploads/evidence_seed_*.webp
 !backend/uploads/evidence_hallway_chat.webp
+!backend/uploads/evidence_cyber_screenshot.webp
 
 # Editor files
 .vscode/*
